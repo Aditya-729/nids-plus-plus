@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Alerts{% endblock %}
+{% block header %}Security Alerts{% endblock %}
+
+{% block content %}
+<div class="table-card">
+  <div class="card-header">
+    &#9888; All Detected Threats
+    <span class="badge bg-secondary ms-2">{{ alerts|length }}</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>Timestamp</th>
+          <th>Source IP</th>
+          <th>Destination IP</th>
+          <th>Protocol</th>
+          <th>Threat Type</th>
+          <th>Confidence</th>
+          <th>Severity</th>
+          <th>Action Taken</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for alert in alerts %}
+        <tr>
+          <td>{{ alert.id }}</td>
+          <td><small>{{ alert.timestamp }}</small></td>
+          <td><code>{{ alert.source_ip }}</code></td>
+          <td><code>{{ alert.destination_ip }}</code></td>
+          <td><span class="badge bg-info text-dark">{{ alert.protocol }}</span></td>
+          <td>{{ alert.threat_type }}</td>
+          <td>{{ (alert.confidence * 100)|round(1) }}%</td>
+          <td>
+            <span class="badge
+              {% if alert.severity == 'High' %}bg-danger
+              {% elif alert.severity == 'Medium' %}bg-warning text-dark
+              {% else %}bg-secondary{% endif %}">
+              {{ alert.severity }}
+            </span>
+          </td>
+          <td>{{ alert.action_taken }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center text-muted py-3">No alerts found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

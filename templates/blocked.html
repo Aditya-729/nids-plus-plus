@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Blocked IPs{% endblock %}
+{% block header %}Blocked IPs{% endblock %}
+
+{% block content %}
+<div class="table-card">
+  <div class="card-header">
+    &#128683; Currently Blocked
+    <span class="badge bg-danger ms-2">{{ blocked_ips|length }}</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>IP Address</th>
+          <th>Reason</th>
+          <th>Blocked At</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ip in blocked_ips %}
+        <tr>
+          <td>{{ ip.id }}</td>
+          <td><code>{{ ip.ip_address }}</code></td>
+          <td>{{ ip.reason }}</td>
+          <td><small>{{ ip.blocked_at }}</small></td>
+          <td>
+            <form action="{{ url_for('unblock_ip', ip=ip.ip_address) }}" method="POST" class="d-inline">
+              <button type="submit" class="btn btn-sm btn-success"
+                onclick="return confirm('Unblock {{ ip.ip_address }}?')">
+                &#10003; Unblock
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-3">No IPs are currently blocked.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

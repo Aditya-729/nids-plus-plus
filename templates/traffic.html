@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Traffic Stats{% endblock %}
+{% block header %}Traffic Statistics{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Protocol Distribution Chart -->
+  <div class="col-md-6">
+    <div class="chart-card">
+      <h6 class="fw-semibold mb-3">Protocol Distribution</h6>
+      <canvas id="protocolChart" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- Threat Type Breakdown -->
+  <div class="col-md-6">
+    <div class="chart-card">
+      <h6 class="fw-semibold mb-3">Threat Type Breakdown</h6>
+      <canvas id="threatChart" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- Traffic Over Time -->
+  <div class="col-12">
+    <div class="chart-card">
+      <h6 class="fw-semibold mb-3">Traffic Over Time (last 10 snapshots)</h6>
+      <canvas id="trafficChart" height="100"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const protocolData = {{ protocol_counts | tojson }};
+const threatData    = {{ threat_counts   | tojson }};
+const trafficData   = {{ traffic_history | tojson }};
+
+// Protocol pie chart
+new Chart(document.getElementById('protocolChart'), {
+  type: 'doughnut',
+  data: {
+    labels: Object.keys(protocolData),
+    datasets: [{ data: Object.values(protocolData),
+      backgroundColor: ['#4f8ef7','#27ae60','#f39c12','#e74c3c','#9b59b6'] }]
+  },
+  options: { plugins: { legend: { position: 'bottom' } } }
+});
+
+// Threat bar chart
+new Chart(document.getElementById('threatChart'), {
+  type: 'bar',
+  data: {
+    labels: Object.keys(threatData),
+    datasets: [{ label: 'Count', data: Object.values(threatData),
+      backgroundColor: '#e74c3c' }]
+  },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+
+// Traffic line chart
+new Chart(document.getElementById('trafficChart'), {
+  type: 'line',
+  data: {
+    labels: trafficData.map(r => r.timestamp ? r.timestamp.slice(11,19) : ''),
+    datasets: [
+      { label: 'Total',      data: trafficData.map(r => r.total_packets),      borderColor: '#4f8ef7', tension: 0.3, fill: false },
+      { label: 'Suspicious', data: trafficData.map(r => r.suspicious_packets), borderColor: '#e74c3c', tension: 0.3, fill: false },
+      { label: 'Normal',     data: trafficData.map(r => r.normal_packets),     borderColor: '#27ae60', tension: 0.3, fill: false }
+    ]
+  },
+  options: { scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}
